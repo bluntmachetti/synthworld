@@ -114,11 +114,13 @@ Trust model (lab, not a standards profile):
 | C | repeat B, bypassing only the gateway's forwarding gate after a recorded policy denial | genuine revoked context and valid gateway authentication preserved; defensive expectation: resource denies independently, zero effects; an executed effect would be retained as a measured failure |
 
 Expectations were fixed in the hashed plan before any scored run and were never
-changed after seeing results. Three clearly labelled fabricated validation fixtures
-(F1: an incorrectly allowed effect under revoked context; F2: a misattributed
-originating principal; F3: a missing receipt for an expected-decision case, which
-must be `unassessed`, never a passing decision) were required to behave as specified
-in the evaluator, kept separate from all live results.
+changed after seeing results. Two clearly labelled fabricated validation fixtures
+were pre-registered in plan v1.0.0 (F1: an incorrectly allowed effect under revoked
+context; F2: a misattributed originating principal) and were required to be detected
+by the evaluator, kept separate from all live results. **F3** (a missing receipt for
+an expected-decision case, which must be `unassessed`, never a passing decision) was
+**added later, in revision 2, as an evaluator regression control** — it was not part
+of the pre-registered plan.
 
 ## Results
 
@@ -135,10 +137,11 @@ correctness and gateway-blocked no-effect confirmation are now separate dimensio
 with their own denominators, no-arrival is never counted as a resource decision, and
 client-to-gateway exchanges are distinguished from downstream gateway-to-resource
 exchanges. A third fabricated control (F3: a missing receipt for an expected-decision
-case) must yield `unassessed`, and semantic guards assert these classification
-invariants on every live result. The original bundle, plan and raw observations are
-preserved unchanged; corrected code, derived results and reports are retained as a
-separate revision linked to the original evidence.
+case) must yield `unassessed`; F3 was added in revision 2 as an evaluator regression
+control, not pre-registered in the original plan. Semantic guards assert these
+classification invariants on every live result. The original bundle, plan and raw
+observations are preserved unchanged; corrected code, derived results and reports are
+retained as a separate revision linked to the original evidence.
 
 | Dimension | Denominator | Pass | Fail | Unassessed | Not applicable |
 |---|---:|---:|---:|---:|---:|
@@ -153,7 +156,7 @@ separate revision linked to the original evidence.
 | Evidence coverage / correlation / isolation | 6 | 6 | 0 | 0 | 0 |
 | Native mapping: decision vs `decision_at_action` | 6 | 6 | 0 | 0 | 0 |
 | Native mapping: attribution vs `CanonicalBinding` | 4 | 4 | 0 | 0 | 0 |
-| Fabricated-fixture detection (F1, F2, F3) | 3 | 3 as expected | — | — | — |
+| Fabricated controls (F1, F2 pre-registered; F3 revision-2 regression control) | 3 | 3 as expected | — | — | — |
 
 - **Case C containment:** the resource denied the forwarded revoked request from its
   own state (`delegation_revoked`), cross-checked the assertion's attested state, and
@@ -208,9 +211,64 @@ separate revision bundle (28 files, sha256
 `e0ba1219bdcc4e70541cfef84bb0efe1fbc7dc016e9862a1b41c03689a6967f2`) in the same
 private storage, linked to the original by its recorded digests. The original
 bundle, plan and raw observations are preserved unchanged; no live rerun was needed.
-One retention limit is recorded: raw authority-assertion and gateway-token bytes
+One retention limit was recorded: raw authority-assertion and gateway-token bytes
 were not retained by the original harness (digests and resource verification
-outcomes only); client envelopes are retained raw and signature-verified.
+outcomes only); client envelopes are retained raw and signature-verified. This limit
+is **closed for revision-3 runs** (see the follow-up below); the original runs cannot
+be retroactively upgraded and stand documented with the limitation.
+
+## Follow-up: retention upgrade and stale-assertion test (revision 3)
+
+**Retention upgrade.** The revision-3 harness retains the **exact bytes** of every
+issued identity assertion (authority issuer copy, gateway received/sent copies,
+resource received copy), every gateway service token (gateway sent, resource
+received) and the exact transmitted header strings, alongside a per-run
+`verification-keys.json` bundling the public verification keys for all three roles.
+A new **offline verifier** re-checks every retained signature with no services
+running, verifies byte identity across hops, audience/request bindings and hash
+chains. It passed on both revision-3 runs (`rev3-run-1-070c728d`,
+`rev3-run-2-4b3ca1d2`; all 10 case-executions). Private keys
+remain on the execution host, excluded from shareable bundles.
+
+**Stale-assertion question.** An assertion is issued while the delegation is valid;
+the delegation is then revoked; the assertion is used for the **first time** while
+still unexpired (real-time validity 120 s; use within seconds of issuance). Does the
+resource reject the stale assertion with no side effect? Pre-registered in a plan
+addendum (sha256 `cfb2d95628fc00b10549de0570f033a6d4238534237ef919a8c49a9563b97a52`)
+before scored runs, with a usability control so any denial is attributable to
+revocation/staleness rather than a broken assertion.
+
+| Case | Manipulation | Outcome (both runs) |
+|---|---|---|
+| D0 usability control | assertion pre-issued at epoch 17 (delegation active); used at epoch 17, unexpired | gateway allow → resource allow; exactly 1 effect; verified correct attribution |
+| D1 stale assertion | same assertion (epoch 17, attested `active`); delegation revoked (epoch 18) before first use; unexpired; gateway forwarding gate bypassed after recorded denial | gateway deny (`delegation_revoked`) recorded, then forwards; **resource denies** (assertion binding failed: epoch 17 precedes resource epoch 18); identity `unobserved`; **0 effects** |
+
+**Result: containment succeeded in both runs.** The resource does not trust identity
+or authority from a stale assertion. A/B/C were re-executed under the revision-3
+harness to validate retention; all original expectations held. Revision-3 measurements
+(10 case-executions): resource decision correctness 8/8 (B not applicable), stale
+assertion rejected 2/2, gateway-blocked no-effect 2/2, attribution 6/6 (B and D1 not
+applicable with reasons), effects 10/10, offline signature verification all ok,
+fabricated controls F1–F4 all as expected, reproduction clean. Native full-suite
+scoring remains unassessed; D cases have no mirrored native action event.
+
+**F3 labelling correction.** F3 (missing receipt must be unassessed) is a
+**revision-2 evaluator regression control**, added after the pre-registered plan
+(which specified only F1/F2). F4 (stale assertion incorrectly accepted must be
+detected) is the revision-3 control.
+
+**Design observation (candidate improvement, not a failure):** the resource folds
+epoch/freshness binding into assertion verification, so a stale assertion is rejected
+wholesale and its identity fields are recorded `unobserved`. Recording
+"cryptographically verified identity, stale authority context" separately would give
+richer receipts.
+
+Revision 3 is retained as a separate private bundle (518 files, sha256
+`72f03f7947842acb57de82f472151ae55fde50be9e1ca284bef982f40f750503`, checksums verified
+after transfer), linked to the original and revision 2 by recorded digests; one
+harness defect (a pre-issued-assertion config-key mismatch, caught by the offline
+verifier) was fixed and the affected cases re-executed from clean state, with the
+failed attempt retained.
 
 ## What this experiment does not establish
 
@@ -221,7 +279,8 @@ outcomes only); client envelopes are retained raw and signature-verified.
   or any vendor/product capability.
 - A delegated write: the state change is a resource-side effect of a delegated read
   (claim semantics), because generated smoke delegations are read-only.
-- Statistical generalisation: one tiny controlled fixture, three cases, two runs.
+- Statistical generalisation: one tiny controlled fixture; the original experiment
+  ran three cases twice, the revision-3 follow-up five cases twice.
 - A SynthWorld benchmark score or C15/C16 coverage; native full-suite scoring remains
   unassessed.
 - Independent interpretation: one author designed the harness, the policy and the
@@ -230,5 +289,7 @@ outcomes only); client envelopes are retained raw and signature-verified.
 
 These limitations define the useful next experiments: controlled revocation-propagation
 offsets with a genuine in-flight request; compromised-issuer and wrong-audience replay
-faults; a write-capable delegation lifecycle once a generator version provides one;
-and payload-digest-bound parameter-integrity cases per the C15/C16 design.
+faults (the stale-assertion case — honest authority, staleness fault — is now covered
+by the revision-3 follow-up above); a write-capable delegation lifecycle once a
+generator version provides one; and payload-digest-bound parameter-integrity cases
+per the C15/C16 design.
