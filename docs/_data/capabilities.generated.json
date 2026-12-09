@@ -460,6 +460,12 @@
       "path": "CHANGELOG.md"
     },
     {
+      "anchor": "added-13",
+      "heading": "Added",
+      "id": "route:CHANGELOG.md#added-13",
+      "path": "CHANGELOG.md"
+    },
+    {
       "anchor": "added-2",
       "heading": "Added",
       "id": "route:CHANGELOG.md#added-2",
@@ -2762,6 +2768,132 @@
       "heading": "Recorded experiments",
       "id": "route:docs/experiments/index.md#recorded-experiments",
       "path": "docs/experiments/index.md"
+    },
+    {
+      "anchor": "",
+      "heading": "",
+      "id": "route:docs/experiments/mcp-delegation-boundary-gaps.md",
+      "path": "docs/experiments/mcp-delegation-boundary-gaps.md"
+    },
+    {
+      "anchor": "g1--resource-owned-receipt-contract-with-verified-attribution-high",
+      "heading": "G1 \u2014 Resource-owned receipt contract with verified attribution (HIGH)",
+      "id": "route:docs/experiments/mcp-delegation-boundary-gaps.md#g1--resource-owned-receipt-contract-with-verified-attribution-high",
+      "path": "docs/experiments/mcp-delegation-boundary-gaps.md"
+    },
+    {
+      "anchor": "g2--generated-delegations-are-read-only-medium",
+      "heading": "G2 \u2014 Generated delegations are read-only (MEDIUM)",
+      "id": "route:docs/experiments/mcp-delegation-boundary-gaps.md#g2--generated-delegations-are-read-only-medium",
+      "path": "docs/experiments/mcp-delegation-boundary-gaps.md"
+    },
+    {
+      "anchor": "g3--no-supported-subsetselected-case-evaluation-path-medium",
+      "heading": "G3 \u2014 No supported subset/selected-case evaluation path (MEDIUM)",
+      "id": "route:docs/experiments/mcp-delegation-boundary-gaps.md#g3--no-supported-subsetselected-case-evaluation-path-medium",
+      "path": "docs/experiments/mcp-delegation-boundary-gaps.md"
+    },
+    {
+      "anchor": "g4--no-maintained-public-event--authority-state-adapter-template-medium",
+      "heading": "G4 \u2014 No maintained public-event \u2192 authority-state adapter template (MEDIUM)",
+      "id": "route:docs/experiments/mcp-delegation-boundary-gaps.md#g4--no-maintained-public-event--authority-state-adapter-template-medium",
+      "path": "docs/experiments/mcp-delegation-boundary-gaps.md"
+    },
+    {
+      "anchor": "g5--denial-reason-reporting-sw-aa-c13-new-live-evidence-for-a-known-gap-medium",
+      "heading": "G5 \u2014 Denial-reason reporting (SW-AA-C13): new live evidence for a known gap (MEDIUM)",
+      "id": "route:docs/experiments/mcp-delegation-boundary-gaps.md#g5--denial-reason-reporting-sw-aa-c13-new-live-evidence-for-a-known-gap-medium",
+      "path": "docs/experiments/mcp-delegation-boundary-gaps.md"
+    },
+    {
+      "anchor": "g6--c15c16-remain-design-only-known-tracked",
+      "heading": "G6 \u2014 C15/C16 remain design-only (KNOWN, tracked)",
+      "id": "route:docs/experiments/mcp-delegation-boundary-gaps.md#g6--c15c16-remain-design-only-known-tracked",
+      "path": "docs/experiments/mcp-delegation-boundary-gaps.md"
+    },
+    {
+      "anchor": "g7--documentation-notes-low",
+      "heading": "G7 \u2014 Documentation notes (LOW)",
+      "id": "route:docs/experiments/mcp-delegation-boundary-gaps.md#g7--documentation-notes-low",
+      "path": "docs/experiments/mcp-delegation-boundary-gaps.md"
+    },
+    {
+      "anchor": "mcp-delegation-boundary-findings-and-proposed-improvements",
+      "heading": "MCP delegation-boundary findings and proposed improvements",
+      "id": "route:docs/experiments/mcp-delegation-boundary-gaps.md#mcp-delegation-boundary-findings-and-proposed-improvements",
+      "path": "docs/experiments/mcp-delegation-boundary-gaps.md"
+    },
+    {
+      "anchor": "not-synthworld-gaps",
+      "heading": "Not SynthWorld gaps",
+      "id": "route:docs/experiments/mcp-delegation-boundary-gaps.md#not-synthworld-gaps",
+      "path": "docs/experiments/mcp-delegation-boundary-gaps.md"
+    },
+    {
+      "anchor": "priority-summary",
+      "heading": "Priority summary",
+      "id": "route:docs/experiments/mcp-delegation-boundary-gaps.md#priority-summary",
+      "path": "docs/experiments/mcp-delegation-boundary-gaps.md"
+    },
+    {
+      "anchor": "",
+      "heading": "",
+      "id": "route:docs/experiments/mcp-delegation-boundary.md",
+      "path": "docs/experiments/mcp-delegation-boundary.md"
+    },
+    {
+      "anchor": "cases-and-pre-registered-expectations",
+      "heading": "Cases and pre-registered expectations",
+      "id": "route:docs/experiments/mcp-delegation-boundary.md#cases-and-pre-registered-expectations",
+      "path": "docs/experiments/mcp-delegation-boundary.md"
+    },
+    {
+      "anchor": "evidence-custody",
+      "heading": "Evidence custody",
+      "id": "route:docs/experiments/mcp-delegation-boundary.md#evidence-custody",
+      "path": "docs/experiments/mcp-delegation-boundary.md"
+    },
+    {
+      "anchor": "experiment-boundary",
+      "heading": "Experiment boundary",
+      "id": "route:docs/experiments/mcp-delegation-boundary.md#experiment-boundary",
+      "path": "docs/experiments/mcp-delegation-boundary.md"
+    },
+    {
+      "anchor": "harness-defects-versus-findings",
+      "heading": "Harness defects versus findings",
+      "id": "route:docs/experiments/mcp-delegation-boundary.md#harness-defects-versus-findings",
+      "path": "docs/experiments/mcp-delegation-boundary.md"
+    },
+    {
+      "anchor": "mcp-delegation-boundary-experiment-locally-retained-evidence",
+      "heading": "MCP delegation-boundary experiment (locally retained evidence)",
+      "id": "route:docs/experiments/mcp-delegation-boundary.md#mcp-delegation-boundary-experiment-locally-retained-evidence",
+      "path": "docs/experiments/mcp-delegation-boundary.md"
+    },
+    {
+      "anchor": "question-and-design",
+      "heading": "Question and design",
+      "id": "route:docs/experiments/mcp-delegation-boundary.md#question-and-design",
+      "path": "docs/experiments/mcp-delegation-boundary.md"
+    },
+    {
+      "anchor": "results",
+      "heading": "Results",
+      "id": "route:docs/experiments/mcp-delegation-boundary.md#results",
+      "path": "docs/experiments/mcp-delegation-boundary.md"
+    },
+    {
+      "anchor": "run-identity",
+      "heading": "Run identity",
+      "id": "route:docs/experiments/mcp-delegation-boundary.md#run-identity",
+      "path": "docs/experiments/mcp-delegation-boundary.md"
+    },
+    {
+      "anchor": "what-this-experiment-does-not-establish",
+      "heading": "What this experiment does not establish",
+      "id": "route:docs/experiments/mcp-delegation-boundary.md#what-this-experiment-does-not-establish",
+      "path": "docs/experiments/mcp-delegation-boundary.md"
     },
     {
       "anchor": "",

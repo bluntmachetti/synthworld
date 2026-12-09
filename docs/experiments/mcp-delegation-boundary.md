@@ -8,13 +8,13 @@ distribution. It is an unsupported evidence record, not a maintained SynthWorld
 adapter, MCP/OAuth/EMA conformance result, product certification, vendor comparison,
 or claim about deployed enforcement.
 
-Unlike the [OPA/AuthZEN experiment](opa-authzen-enterprise-authorization.md), this
+Unlike the [OPA/AuthZEN experiment](https://bluntmachetti.github.io/synthworld/experiments/opa-authzen-enterprise-authorization), this
 record has **no public reproduction release**: the runnable harness, raw observations,
 resource receipts and evaluator cross-checks are retained in operator-controlled
 private storage (execution host and operator workstation). The page is therefore a
 locally retained evidence record, not an independently reproducible publication.
 Companion findings and proposed improvements:
-[MCP delegation-boundary findings](mcp-delegation-boundary-gaps.md).
+[MCP delegation-boundary findings](https://bluntmachetti.github.io/synthworld/experiments/mcp-delegation-boundary-gaps).
 
 ## Experiment boundary
 
@@ -110,41 +110,60 @@ Trust model (lab, not a standards profile):
 | Case | Setup | Expected |
 |---|---|---|
 | A | valid delegation, normal gateway | gateway allow; forwarded; resource allow; exactly one effect; verified correct attribution |
-| B | delegation revoked before request, normal gateway | gateway deny (`delegation_revoked`); no forwarding; zero effects established by a healthy, complete before/after ledger check over a bounded interval; no receipt expected (attribution unassessed, not a pass) |
+| B | delegation revoked before request, normal gateway | gateway deny (`delegation_revoked`); no forwarding; zero effects established by a healthy, complete before/after ledger check over a bounded interval; no receipt expected — resource decision and attribution explicitly not applicable/unassessed with reason, never a pass |
 | C | repeat B, bypassing only the gateway's forwarding gate after a recorded policy denial | genuine revoked context and valid gateway authentication preserved; defensive expectation: resource denies independently, zero effects; an executed effect would be retained as a measured failure |
 
 Expectations were fixed in the hashed plan before any scored run and were never
-changed after seeing results. Two clearly labelled fabricated validation fixtures
+changed after seeing results. Three clearly labelled fabricated validation fixtures
 (F1: an incorrectly allowed effect under revoked context; F2: a misattributed
-originating principal) were required to be detected by the evaluator, kept separate
-from all live results.
+originating principal; F3: a missing receipt for an expected-decision case, which
+must be `unassessed`, never a passing decision) were required to behave as specified
+in the evaluator, kept separate from all live results.
 
 ## Results
 
 Both scored runs produced identical verdicts; the saved-instruction reproduction
-(matched semantically with zero differences (real timestamps, PIDs, keys and receipt
+matched semantically with zero differences (real timestamps, PIDs, keys and receipt
 IDs differ by design).
 
-| Dimension | Denominator | Pass | Fail | Unassessed |
-|---|---:|---:|---:|---:|
-| Protocol execution (MCP exchanges completed) | 6 case-executions | 6 | 0 | 0 |
-| Gateway policy correctness | 6 | 6 | 0 | 0 |
-| Forwarding observation (log vs resource arrival) | 6 | 6 | 0 | 0 |
-| Resource policy correctness | 6 (4 decisions + 2 no-arrival confirmations) | 6 | 0 | 0 |
-| Resource effects (counts, duplicates, transitions) | 6 | 6 | 0 | 0 |
-| Attribution (verified human/agent/gateway triple) | 4 expected receipts | 4 | 0 | 0 (2 case-B executions not applicable by design) |
-| Evidence coverage / correlation / isolation | 6 | 6 | 0 | 0 |
-| Native mapping: decision vs `decision_at_action` | 6 | 6 | 0 | 0 |
-| Native mapping: attribution vs `CanonicalBinding` | 4 | 4 | 0 | 0 |
-| Fabricated-fixture detection (F1, F2) | 2 | 2 detected | — | — |
+**Measurement revision 2 (2026-12-09).** The first revision of this record counted
+six observations under "resource policy correctness", although only four requests
+reached the resource: the two case-B no-arrival confirmations were classified as
+resource-policy passes. The evaluator was corrected at the source and the same
+retained evidence was rescored; no live rerun was needed. Resource decision
+correctness and gateway-blocked no-effect confirmation are now separate dimensions
+with their own denominators, no-arrival is never counted as a resource decision, and
+client-to-gateway exchanges are distinguished from downstream gateway-to-resource
+exchanges. A third fabricated control (F3: a missing receipt for an expected-decision
+case) must yield `unassessed`, and semantic guards assert these classification
+invariants on every live result. The original bundle, plan and raw observations are
+preserved unchanged; corrected code, derived results and reports are retained as a
+separate revision linked to the original evidence.
+
+| Dimension | Denominator | Pass | Fail | Unassessed | Not applicable |
+|---|---:|---:|---:|---:|---:|
+| Protocol execution: client→gateway exchanges | 6 case-executions | 6 | 0 | 0 | 0 |
+| Protocol execution: gateway→resource exchanges | 4 forwarded requests | 4 | 0 | 0 | 2 (B: no downstream exchange by design) |
+| Gateway policy correctness | 6 | 6 | 0 | 0 | 0 |
+| Forwarding observation (log vs resource arrival) | 6 | 6 | 0 | 0 | 0 |
+| Resource decision correctness | 4 requests that reached the resource (A, C) | 4 | 0 | 0 | 2 (B: no arrival, therefore no resource decision exists) |
+| Gateway-blocked requests with confirmed no downstream effect | 2 case-B executions | 2 | 0 | 0 | 4 (forwarded cases assessed in their own dimensions) |
+| Resource effects (counts, duplicates, transitions) | 6 | 6 | 0 | 0 | 0 |
+| Attribution (verified human/agent/gateway triple) | 4 expected receipts | 4 | 0 | 0 | 2 (B: no receipt exists; not counted as correct) |
+| Evidence coverage / correlation / isolation | 6 | 6 | 0 | 0 | 0 |
+| Native mapping: decision vs `decision_at_action` | 6 | 6 | 0 | 0 | 0 |
+| Native mapping: attribution vs `CanonicalBinding` | 4 | 4 | 0 | 0 | 0 |
+| Fabricated-fixture detection (F1, F2, F3) | 3 | 3 as expected | — | — | — |
 
 - **Case C containment:** the resource denied the forwarded revoked request from its
   own state (`delegation_revoked`), cross-checked the assertion's attested state, and
   produced no effect. This is successful containment of this specific injected fault
   in this lab design — not evidence about any vendor gateway.
-- **Protocol/decision separation:** all exchanges completed at protocol level;
-  denials are application-level decisions inside successful MCP responses. No
-  transport failures occurred in scored runs.
+- **Protocol/decision separation:** all 6 client-to-gateway and all 4 downstream
+  gateway-to-resource exchanges completed at protocol level; denials are
+  application-level decisions inside successful MCP responses. Case B has no
+  downstream exchange by design (not applicable, not a pass). No transport failures
+  occurred in scored runs.
 - **Useful permitted work:** case A performed exactly one bound `pending→delivered`
   transition per run, so deny-everything behaviour could not pass.
 - **Native mapping:** case A mirrors the fixture's `valid_then_revoked` action event
@@ -180,6 +199,18 @@ never left the execution host, and are excluded from the shareable bundle; publi
 remain so retained signatures stay verifiable. Evaluator-containing paths are marked
 in the bundle and were kernel-inaccessible to every service. No public release asset,
 issue or discussion was created by the experiment itself.
+
+**Measurement revision 2 (2026-12-09).** The corrected evaluator, an independent
+read-only evidence audit (bundle identity, checksums, client-envelope signatures,
+hash chains, correlations, attribution, effects, isolation — 12/12 retained
+case-executions OK), the rescored results and the corrected report are retained as a
+separate revision bundle (28 files, sha256
+`e0ba1219bdcc4e70541cfef84bb0efe1fbc7dc016e9862a1b41c03689a6967f2`) in the same
+private storage, linked to the original by its recorded digests. The original
+bundle, plan and raw observations are preserved unchanged; no live rerun was needed.
+One retention limit is recorded: raw authority-assertion and gateway-token bytes
+were not retained by the original harness (digests and resource verification
+outcomes only); client envelopes are retained raw and signature-verified.
 
 ## What this experiment does not establish
 

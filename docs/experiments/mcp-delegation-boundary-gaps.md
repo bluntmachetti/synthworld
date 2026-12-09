@@ -1,6 +1,6 @@
 # MCP delegation-boundary findings and proposed improvements
 
-Companion to the [MCP delegation-boundary evidence record](mcp-delegation-boundary.md)
+Companion to the [MCP delegation-boundary evidence record](https://bluntmachetti.github.io/synthworld/experiments/mcp-delegation-boundary)
 (2026-12-09, SynthWorld 0.18.0). These are **proposals for review**, not implemented
 changes, and not newly discovered where a known design or catalogue entry already
 covers them. No SynthWorld core change was required to run the experiment: the public
@@ -32,7 +32,9 @@ denied arrivals. The trace contract scores **reported** attribution against trut
 denied a forwarded revoked request; zero effects; verified human/agent/gateway triple)
 is expressible only in experiment-owned receipt fields; no native schema can receive
 it. Retained receipts: bundle `runs/*/cases/*/resource-state/receipts.jsonl`;
-experiment-owned attribution and resource-policy dimensions passed 4/4 and 6/6.
+experiment-owned attribution passed 4/4 and resource-decision correctness 4/4
+(reached-resource denominator), with gateway-blocked no-effect confirmations 2/2
+reported separately (measurement revision 2; see the record page).
 
 **Impact.** Without a receipt contract, live-harness results cannot distinguish
 "the gateway said deny" from "the resource actually withheld the effect and can prove
@@ -123,7 +125,7 @@ names; the denominator rule is documented; full-suite behaviour unchanged.
 **Problem.** Every live integration re-implements the same translation: replay public
 events in `event_index` order into an authority view, then map fixture identities to
 lab credentials or assertions. This experiment wrote its own replay and issuer; the
-[OPA/AuthZEN experiment](opa-authzen-enterprise-authorization.md) likewise built its
+[OPA/AuthZEN experiment](https://bluntmachetti.github.io/synthworld/experiments/opa-authzen-enterprise-authorization) likewise built its
 own mapper; the reference deployment hides its equivalent inside a Docker harness.
 The adapter template covers trace emission, not authority-state replay.
 
