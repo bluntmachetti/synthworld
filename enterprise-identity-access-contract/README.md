@@ -240,6 +240,17 @@ denominator is zero. Discriminating counterfactual cases belong to the separatel
 versioned adversarial profile rather than a rewrite of this frozen composition
 contract.
 
+Binding and lifecycle scoring applies two distinct filters: dimension scope
+selection and gate applicability. `binding_status_accuracy` and
+`lifecycle_status_accuracy` count every scope-selected cell, including cells whose
+canonical status is `not_applicable`. The separately named
+`applicable_binding_status_accuracy` and `applicable_lifecycle_status_accuracy`
+count only the scope-selected cells whose corresponding gate is applicable, so
+trivially correct `not_applicable` cells cannot inflate the identity-gate rate. An
+empty applicable cohort reports denominator and support zero with a null value,
+never perfect accuracy. The existing all-cell metrics keep their published names,
+denominators and meanings; the applicable metrics are additive.
+
 The composed report intentionally does not score evaluator-only intended
 decisions, canonical binding paths, ABAC predicate truth identifiers, or SSD/DSD
 constraint truth. Those dimensions remain absent until a separately typed public
