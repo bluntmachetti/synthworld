@@ -66,6 +66,12 @@ _ALLOWED_CONSUMER_REFERENCE_PATHS = frozenset(
         # It contains no consumer integration code or private symbols. Reviewed
         # with the corrected agent-spy evidence record on 2026-08-24.
         Path("docs/experiments/pii-detection-identity-resolution.md"),
+        # The MCP delegation-boundary evidence page names the released distribution
+        # solely to bind a locally retained external experiment to its public
+        # dependency. It contains no consumer integration code, private symbols,
+        # raw receipts or evaluator answer keys. Reviewed with the delegation
+        # experiment record on 2026-12-09.
+        Path("docs/experiments/mcp-delegation-boundary.md"),
         # The enterprise authorization guide and isolated-wheel check name only the
         # released distribution while enforcing the public API boundary. Reviewed
         # with the enterprise consumer API in PR #143 on 2026-08-16.

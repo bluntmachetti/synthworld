@@ -9,6 +9,22 @@ package; see [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
 ## [Unreleased]
 
+### Added
+
+- **MCP delegation-boundary evidence record.** The experiments catalogue now
+  records a locally retained external-consumer experiment over SynthWorld 0.18.0:
+  valid versus revoked delegation across a real MCP client/gateway/resource path,
+  resource-owned hash-chained receipts with verified human/agent/gateway
+  attribution, containment of an injected forwarding-gate fault, discriminating
+  fabricated fixtures, and a clean semantic reproduction. The page preserves run
+  identity, pinned inputs, independent metric denominators, isolation evidence,
+  harness-defect history, and local-only artifact status; native full-suite scoring
+  is explicitly unassessed. A companion findings page lists prioritised, evidenced
+  improvement proposals for review (resource-receipt contract, write-capable
+  delegation lifecycle, subset-evaluation pattern, authority-replay adapter
+  template, denial-reason evidence). No frozen contract, fixture, or scoring
+  formula changes.
+
 ## [0.18.0] - 2026-10-02
 
 ### Added
