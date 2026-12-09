@@ -21,6 +21,13 @@ level. Remote API data is not required to render these pages.
   records a locally frozen external-consumer error-propagation experiment over
   SynthWorld 0.17.0, including corrected interval metrics, isolation evidence, and
   the limits imposed by two detectors, one seed, and locally retained artifacts.
+- [MCP delegation-boundary experiment](mcp-delegation-boundary.md) records a
+  locally retained external-consumer experiment over SynthWorld 0.18.0: valid versus
+  revoked delegation across a real MCP client/gateway/resource path, resource-owned
+  receipts with verified attribution, containment of an injected forwarding fault,
+  and the limits of a lab trust model. Its companion
+  [findings page](mcp-delegation-boundary-gaps.md) lists prioritised, evidenced
+  improvement proposals for review.
 
 An entry here is an evidence record, not an endorsement of a system under test.
 The entry must distinguish a published, independently reproducible experiment

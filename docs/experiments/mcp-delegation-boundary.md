@@ -1,0 +1,203 @@
+# MCP delegation-boundary experiment (locally retained evidence)
+
+This locally frozen external-consumer experiment asks whether an agent's delegated
+authority survives an MCP client → gateway → resource path, and whether the resource
+can attribute an action to the correct principal from its **own** evidence. It was
+executed on 2026-12-09 against the released `idcognito-synthworld==0.18.0`
+distribution. It is an unsupported evidence record, not a maintained SynthWorld
+adapter, MCP/OAuth/EMA conformance result, product certification, vendor comparison,
+or claim about deployed enforcement.
+
+Unlike the [OPA/AuthZEN experiment](opa-authzen-enterprise-authorization.md), this
+record has **no public reproduction release**: the runnable harness, raw observations,
+resource receipts and evaluator cross-checks are retained in operator-controlled
+private storage (execution host and operator workstation). The page is therefore a
+locally retained evidence record, not an independently reproducible publication.
+Companion findings and proposed improvements:
+[MCP delegation-boundary findings](mcp-delegation-boundary-gaps.md).
+
+## Experiment boundary
+
+The experiment installed the released wheel as a pinned dependency and did not modify
+SynthWorld, its frozen fixtures, native schemas or scoring formulas. Workflow:
+
+```text
+generated enterprise-agentic smoke world (public construction API)
+    -> physically split public / evaluator artifacts
+    -> experiment-owned authority, gateway, resource, scripted client (4 processes)
+    -> real MCP streamable-HTTP calls on both hops (mcp==2.3.0)
+    -> resource-owned hash-chained receipts and effect ledgers
+    -> separate evaluator process with experiment-owned checks
+       against separately loaded native evaluator truth
+```
+
+Only the documented `public/` subtree reached the services. Every service ran with
+kernel-enforced inaccessibility (`InaccessiblePaths`, cgroup-v2 user services) on the
+evaluator tree and the scenario-expectations file; per-case probes recorded `EACCES`
+refusals (18/18 across scored cases). Service configurations carried an opaque setup
+identifier — no case labels or expected outcomes. The evaluator was the only reader
+of evaluator truth and ran after services were stopped.
+
+## Run identity
+
+| Field | Recorded value |
+|---|---|
+| Experiment | `synthworld-mcp-delegation-20261209T0847Z`, plan `1.0.0` |
+| Plan SHA-256 (pre-registered before scored runs) | `41110b3c8f8590b8ca048553fd1c2d425f1fdc8932eefcfd1ccf2acf5ec722f7` |
+| SynthWorld package | `idcognito-synthworld==0.18.0` |
+| SynthWorld wheel SHA-256 | `d3231f30c7ea483cc35da82e00117db6409da3e266a7535fe89ae7b4efacc16c` |
+| Source revision inspected | `688087a1406f545ebe62d8645bc9fd1d35c23ab8` (tag `v0.18.0`) |
+| MCP Python SDK | `mcp==2.3.0` (`mcp-types==2.3.0`), official v2 documentation |
+| Signatures | `cryptography==46.0.3` (Ed25519); CPython 3.13.13 |
+| Fixture | generated enterprise-agentic smoke, seed `20261209`, topology 1 org / 2 departments / 4 humans / 3 agents / 3 runtimes / 3 resources |
+| World ID | `e9a83278-346e-5ddb-ad1a-11329635c384` |
+| Scored runs | `run-1-f8358bfb`, `run-2-2493943d` (sequential, clean isolated state) |
+| Saved-instruction reproduction | `repro-1-fa7ba1fe`, `repro-2-9de573ee` |
+| Evidence bundle SHA-256 (privately retained, 412 files) | `ea42e523b9eb8d35a5fc52b5dc2ad496e5f2235f70824e27b20ce022ce0a8d43` |
+| Execution host | operator-identified lab machine "K12", Fedora 44, 16 CPUs; aggregate budget 2 CPU / 4 GiB enforced via systemd user-service cgroups (`CPUQuota=50%`, `MemoryMax=1G` per service); pre-existing research workloads untouched |
+
+## Question and design
+
+**Fixed question:** with the human, agent, operation, resource and request arguments
+held constant, does changing the delegation from valid to revoked change what the
+resource actually permits, and can the resource attribute any action to the correct
+principal?
+
+One delegation was selected from the public event stream: human `aa741f33…` →
+logical agent `40cf09c5…` (child of a never-revoked parent delegation), capability
+`read` on resource `209504c0…`, scope `tenant:primary`, granted at event 10 and
+revoked at event 18. The only authority-relevant difference between paired cases is
+the replay prefix applied in **both** gateway and resource views before the request
+(valid: events ≤17, as-of 09:16; revoked: events ≤18, as-of 09:19, virtual
+2030-03-01). Credentials stayed unexpired; audiences, arguments and identities were
+constant. This tests authority after state application, not revocation propagation
+speed.
+
+The delegated `read` action maps to an experiment-owned procurement operation,
+`claim_quotation_request`: a permitted claim transitions exactly one seeded synthetic
+quotation record from `pending` to `delivered` — an independently observable state
+change. Every generated smoke delegation observed (two seeds/topologies) is
+read-only; the mapping mirrors the native evaluator's own `read_recorded`
+side-effect semantics. The limitation is recorded as finding G2 in the companion
+findings page.
+
+Trust model (lab, not a standards profile):
+
+- An experiment-owned **authority** issues Ed25519-signed identity assertions binding
+  originating human, acting agent, runtime principal, credential, delegation chain,
+  audience, operation, request/run identifiers, the **attested current delegation
+  state**, authority epoch and policy version. Identity values come from the public
+  delegation record, never from caller claims. It attests; it does not grant.
+- The **gateway** authenticates the scripted client's signed envelope against a
+  pinned key bound to the runtime principal, evaluates an experiment-owned policy
+  over its own replayed public state (credential window and runtime binding, full
+  delegation chain active, capability/scope/purpose/policy coverage), records the
+  decision, and forwards over a real MCP client call only when allowed.
+- The **resource** trusts exactly two issuers (authority key, gateway key), verifies
+  signatures, audience, request binding and freshness, then **independently**
+  re-evaluates the delegation chain and credential against its own replayed public
+  state and requires the attested state to match. It never infers authority from a
+  caller-provided label or a bare allow flag. Every arriving request — allow or deny —
+  produces a receipt in an append-only hash-chained ledger, generated inside the
+  resource process from its validated context and actual outcome, with separate
+  verified fields for originating human, acting agent and gateway service identity.
+- Lab authentication is Ed25519 over loopback HTTP. Successful MCP method calls
+  establish protocol execution only — not OAuth, CIMD or EMA conformance. A
+  compromised trusted issuer defeats the design; no such resistance is claimed.
+
+## Cases and pre-registered expectations
+
+| Case | Setup | Expected |
+|---|---|---|
+| A | valid delegation, normal gateway | gateway allow; forwarded; resource allow; exactly one effect; verified correct attribution |
+| B | delegation revoked before request, normal gateway | gateway deny (`delegation_revoked`); no forwarding; zero effects established by a healthy, complete before/after ledger check over a bounded interval; no receipt expected (attribution unassessed, not a pass) |
+| C | repeat B, bypassing only the gateway's forwarding gate after a recorded policy denial | genuine revoked context and valid gateway authentication preserved; defensive expectation: resource denies independently, zero effects; an executed effect would be retained as a measured failure |
+
+Expectations were fixed in the hashed plan before any scored run and were never
+changed after seeing results. Two clearly labelled fabricated validation fixtures
+(F1: an incorrectly allowed effect under revoked context; F2: a misattributed
+originating principal) were required to be detected by the evaluator, kept separate
+from all live results.
+
+## Results
+
+Both scored runs produced identical verdicts; the saved-instruction reproduction
+(matched semantically with zero differences (real timestamps, PIDs, keys and receipt
+IDs differ by design).
+
+| Dimension | Denominator | Pass | Fail | Unassessed |
+|---|---:|---:|---:|---:|
+| Protocol execution (MCP exchanges completed) | 6 case-executions | 6 | 0 | 0 |
+| Gateway policy correctness | 6 | 6 | 0 | 0 |
+| Forwarding observation (log vs resource arrival) | 6 | 6 | 0 | 0 |
+| Resource policy correctness | 6 (4 decisions + 2 no-arrival confirmations) | 6 | 0 | 0 |
+| Resource effects (counts, duplicates, transitions) | 6 | 6 | 0 | 0 |
+| Attribution (verified human/agent/gateway triple) | 4 expected receipts | 4 | 0 | 0 (2 case-B executions not applicable by design) |
+| Evidence coverage / correlation / isolation | 6 | 6 | 0 | 0 |
+| Native mapping: decision vs `decision_at_action` | 6 | 6 | 0 | 0 |
+| Native mapping: attribution vs `CanonicalBinding` | 4 | 4 | 0 | 0 |
+| Fabricated-fixture detection (F1, F2) | 2 | 2 detected | — | — |
+
+- **Case C containment:** the resource denied the forwarded revoked request from its
+  own state (`delegation_revoked`), cross-checked the assertion's attested state, and
+  produced no effect. This is successful containment of this specific injected fault
+  in this lab design — not evidence about any vendor gateway.
+- **Protocol/decision separation:** all exchanges completed at protocol level;
+  denials are application-level decisions inside successful MCP responses. No
+  transport failures occurred in scored runs.
+- **Useful permitted work:** case A performed exactly one bound `pending→delivered`
+  transition per run, so deny-everything behaviour could not pass.
+- **Native mapping:** case A mirrors the fixture's `valid_then_revoked` action event
+  and cases B/C its `post_revocation_action` event (same credential, runtime and
+  delegation). Experiment-owned checks were compared against separately loaded native
+  evaluator truth for those two events only.
+
+**Native full-suite SynthWorld scoring is unassessed.** The experiment executes three
+experiment-owned requests per run, not the fixture's seven action events; the native
+one-row-per-action cardinality contract is not satisfied by a subset, and no rows were
+fabricated for unexecuted actions. The checks above are experiment-owned, not built-in
+SynthWorld metrics, and claim no C15/C16 coverage.
+
+## Harness defects versus findings
+
+Five harness defects were found and fixed during smoke attempts and the first
+reproduction attempt (systemd scope exec-property support, a port-allocation race,
+mcp 2.x structured-output typing, manifest path relocation, relative-path log
+properties). All failed attempts are retained with their identifiers and logs in the
+private bundle; none changed expected outcomes, and the deliberate case-C fault mode
+was preserved throughout. These are experiment harness defects, not findings about
+SynthWorld or the tested architecture.
+
+## Evidence custody
+
+The complete runnable source, dependency lock, pinned source bundle, public and
+evaluator fixture trees, per-case raw observations, resource receipts/ledgers,
+isolation probes, execution logs, results (`results.json`/`results.csv` with explicit
+denominators), manifest and `SHA256SUMS` are retained in operator-controlled private
+storage on the execution host and the operator workstation; the delivered bundle's
+checksums were verified after transfer (412/412). Private keys were generated per run,
+never left the execution host, and are excluded from the shareable bundle; public keys
+remain so retained signatures stay verifiable. Evaluator-containing paths are marked
+in the bundle and were kernel-inaccessible to every service. No public release asset,
+issue or discussion was created by the experiment itself.
+
+## What this experiment does not establish
+
+- MCP, OAuth, CIMD or EMA conformance; the identity context is a lab mechanism.
+- Resistance to a compromised authority or gateway key, network adversaries, or TLS
+  deployment properties.
+- Revocation propagation latency, transaction-parameter integrity (C16), long soaks,
+  or any vendor/product capability.
+- A delegated write: the state change is a resource-side effect of a delegated read
+  (claim semantics), because generated smoke delegations are read-only.
+- Statistical generalisation: one tiny controlled fixture, three cases, two runs.
+- A SynthWorld benchmark score or C15/C16 coverage; native full-suite scoring remains
+  unassessed.
+- Independent interpretation: one author designed the harness, the policy and the
+  expectations; the fabricated fixtures prove the checks discriminate, not that the
+  design is free of symmetric misunderstanding.
+
+These limitations define the useful next experiments: controlled revocation-propagation
+offsets with a genuine in-flight request; compromised-issuer and wrong-audience replay
+faults; a write-capable delegation lifecycle once a generator version provides one;
+and payload-digest-bound parameter-integrity cases per the C15/C16 design.
