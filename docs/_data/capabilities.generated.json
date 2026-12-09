@@ -580,6 +580,12 @@
       "path": "CHANGELOG.md"
     },
     {
+      "anchor": "fixed",
+      "heading": "Fixed",
+      "id": "route:CHANGELOG.md#fixed",
+      "path": "CHANGELOG.md"
+    },
+    {
       "anchor": "security",
       "heading": "Security",
       "id": "route:CHANGELOG.md#security",
@@ -8164,6 +8170,15 @@
     },
     {
       "assignment_required": true,
+      "id": "python:synthworld.assurance.PairOutputNormalizer",
+      "implementation_module": "collections.abc",
+      "kind": "python_export",
+      "name": "PairOutputNormalizer",
+      "source": "src/synthworld/assurance/__init__.py",
+      "visibility": "subpackage"
+    },
+    {
+      "assignment_required": true,
       "id": "python:synthworld.assurance.ReferenceComponentProvenanceV2",
       "implementation_module": "synthworld.assurance.models_v2",
       "kind": "python_export",
@@ -8222,6 +8237,15 @@
       "implementation_module": "synthworld.assurance.ambiguity",
       "kind": "python_export",
       "name": "build_reference_ambiguity_run_receipt",
+      "source": "src/synthworld/assurance/__init__.py",
+      "visibility": "subpackage"
+    },
+    {
+      "assignment_required": true,
+      "id": "python:synthworld.assurance.validate_ambiguity_pair_submission",
+      "implementation_module": "synthworld.assurance.ambiguity",
+      "kind": "python_export",
+      "name": "validate_ambiguity_pair_submission",
       "source": "src/synthworld/assurance/__init__.py",
       "visibility": "subpackage"
     },
