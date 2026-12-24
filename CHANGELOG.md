@@ -24,6 +24,25 @@ package; see [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
   delegation lifecycle, subset-evaluation pattern, authority-replay adapter
   template, denial-reason evidence). No frozen contract, fixture, or scoring
   formula changes.
+- **Directory/RBAC intent V2 with intended direct entitlements (#150).** A new,
+  independently versioned `2.0.0` contract lets operators declare approved direct
+  authority. `EnterpriseDirectoryRbacIntentOverlayV2` adds immutable
+  `IntendedDirectEntitlementV2` rows (subject, permission, half-open tick validity,
+  revision) over existing subjects and permissions.
+  `compile_enterprise_directory_rbac_truth_v2` emits an intended
+  `direct_entitlement` derivation for each active row, so a matching observed
+  kernel direct entitlement reconciles as `aligned_allow` instead of `excessive`;
+  intended rows never create effective authority, and removing or changing a row
+  leaves effective authority unchanged. Unknown, cross-tenant, duplicate,
+  invalid-window and digest-mismatched rows are rejected.
+  `export_enterprise_directory_rbac_v2` writes the public intent and kernel
+  separately from the evaluator-only `CompiledEnterpriseDirectoryRbacTruthV2`.
+  `EnterpriseAuthorizationCompositionV2` and `compose_enterprise_authorization_v2`
+  carry V2 truth into the existing aggregate kernel and access-state compilers,
+  which reject cross-version composition/truth pairs. New JSON Schemas:
+  `enterprise-directory-rbac-intent-v2`, `compiled-enterprise-directory-rbac-truth-v2`
+  and `enterprise-authorization-composition-v2`. The V1 models, schemas, compiler,
+  serialization, frozen benchmarks and checksums are unchanged.
 
 ## [0.18.0] - 2026-10-02
 
