@@ -194,6 +194,97 @@ def test_perfect_composed_prediction_reports_independent_metrics_and_bindings() 
     assert canonical_json_bytes(_evaluate(prediction)) == canonical_json_bytes(report)
 
 
+def test_gate_applicability_is_judged_independently_per_dimension() -> None:
+    # The reference compiler marks both gates not_applicable together, so only a
+    # hand-built truth with one gate applicable and the other not can show that each
+    # applicable-only metric filters on its own gate rather than the other one.
+    reference = reference_enterprise_authorization_inputs()
+    chosen = next(
+        item
+        for item in reference.access_state.cells
+        if item.binding_status is not BindingStatus.NOT_APPLICABLE
+        and item.lifecycle_status is not LifecycleStatus.NOT_APPLICABLE
+    )
+    scope = reference.evaluation_scope.model_copy(
+        update={
+            "cells": tuple(
+                item.model_copy(
+                    update={
+                        "scored_dimensions": tuple(
+                            dict.fromkeys(
+                                (
+                                    *item.scored_dimensions,
+                                    AuthorizationScoredDimension.BINDING_STATUS,
+                                    AuthorizationScoredDimension.LIFECYCLE_STATUS,
+                                )
+                            )
+                        )
+                    }
+                )
+                if item.cell_id == chosen.cell_id
+                else item
+                for item in reference.evaluation_scope.cells
+            )
+        }
+    )
+
+    def counts(
+        not_applicable: dict[str, object], wrong_field: str
+    ) -> dict[str, tuple[float, float]]:
+        truth = reference.access_state.model_copy(
+            update={
+                "cells": tuple(
+                    item.model_copy(update=not_applicable)
+                    if item.cell_id == chosen.cell_id
+                    else item
+                    for item in reference.access_state.cells
+                )
+            }
+        )
+        prediction = _replace_cell(
+            perfect_enterprise_authorization_prediction(
+                truth, scope=scope, execution=_execution()
+            ),
+            chosen.cell_id,
+            lambda item: item.model_copy(update={wrong_field: None}),
+        )
+        report = evaluate_enterprise_authorization(
+            scope=scope, truth=truth, predictions=prediction
+        )
+        return {
+            f"{item.family}.{item.name}": (item.numerator, item.denominator)
+            for item in report.metrics
+        }
+
+    lifecycle_cells = sum(
+        AuthorizationScoredDimension.LIFECYCLE_STATUS in item.scored_dimensions
+        for item in scope.cells
+    )
+
+    binding_only = counts(
+        {"lifecycle_status": LifecycleStatus.NOT_APPLICABLE}, "binding_status"
+    )
+    assert binding_only["binding.applicable_binding_status_accuracy"] == (0, 1)
+    assert binding_only["lifecycle.applicable_lifecycle_status_accuracy"] == (
+        lifecycle_cells - 1,
+        lifecycle_cells - 1,
+    )
+    assert binding_only["lifecycle.lifecycle_status_accuracy"] == (
+        lifecycle_cells,
+        lifecycle_cells,
+    )
+
+    lifecycle_only = counts(
+        {"binding_status": BindingStatus.NOT_APPLICABLE}, "lifecycle_status"
+    )
+    assert lifecycle_only["binding.applicable_binding_status_accuracy"] == (0, 0)
+    assert lifecycle_only["binding.binding_status_accuracy"] == (1, 1)
+    assert lifecycle_only["lifecycle.applicable_lifecycle_status_accuracy"] == (
+        lifecycle_cells - 1,
+        lifecycle_cells,
+    )
+
+
 def test_gate_metrics_separate_scope_selection_from_applicability() -> None:
     reference = reference_enterprise_authorization_inputs()
     applicable_binding = next(

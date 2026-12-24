@@ -34,8 +34,14 @@ selected for that dimension, including `not_applicable` statuses. They are not
 applicable-gate-only rates. Earlier denominator descriptions incorrectly described
 those cohorts as applicable gates; 0.18.0 corrects the description without changing
 numerators, denominators, or scoring rules. Reports archived from previous versions
-retain their original wording. Do not compare these rates with an applicable-only
-rate without explicitly restricting and recording the evaluation scope.
+retain their original wording.
+
+`applicable_binding_status_accuracy` and `applicable_lifecycle_status_accuracy` are
+the applicable-only rates. Each counts the cells selected for its dimension whose
+own gate is applicable, judged independently for binding and lifecycle. An empty
+cohort reports a zero denominator and no value rather than perfect accuracy. These
+rates cannot see a wrong status reported on a cell whose gate is `not_applicable`;
+only the all-cell rates above catch that, so report both.
 
 `effective_decision_accuracy`, `final_decision_accuracy`, and
 `policy_conflict_detection_accuracy` each use the cells selected for that dimension.
