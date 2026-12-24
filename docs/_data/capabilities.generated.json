@@ -4134,6 +4134,102 @@
     {
       "anchor": "",
       "heading": "",
+      "id": "route:examples/mcp_delegation_interop/README.md",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "baselines",
+      "heading": "Baselines",
+      "id": "route:examples/mcp_delegation_interop/README.md#baselines",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "cases",
+      "heading": "Cases",
+      "id": "route:examples/mcp_delegation_interop/README.md#cases",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "commitment-and-review",
+      "heading": "Commitment and review",
+      "id": "route:examples/mcp_delegation_interop/README.md#commitment-and-review",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "limits",
+      "heading": "Limits",
+      "id": "route:examples/mcp_delegation_interop/README.md#limits",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "mcp-delegation-negative-case-pack-v01",
+      "heading": "MCP delegation negative-case pack (v0.1)",
+      "id": "route:examples/mcp_delegation_interop/README.md#mcp-delegation-negative-case-pack-v01",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "metrics",
+      "heading": "Metrics",
+      "id": "route:examples/mcp_delegation_interop/README.md#metrics",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "quick-start",
+      "heading": "Quick start",
+      "id": "route:examples/mcp_delegation_interop/README.md#quick-start",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "scoring-by-normative-strength",
+      "heading": "Scoring by normative strength",
+      "id": "route:examples/mcp_delegation_interop/README.md#scoring-by-normative-strength",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "timing-cases",
+      "heading": "Timing cases",
+      "id": "route:examples/mcp_delegation_interop/README.md#timing-cases",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "what-the-pack-contains",
+      "heading": "What the pack contains",
+      "id": "route:examples/mcp_delegation_interop/README.md#what-the-pack-contains",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "writing-a-submission",
+      "heading": "Writing a submission",
+      "id": "route:examples/mcp_delegation_interop/README.md#writing-a-submission",
+      "path": "examples/mcp_delegation_interop/README.md"
+    },
+    {
+      "anchor": "",
+      "heading": "",
+      "id": "route:examples/mcp_delegation_interop/REVIEW.md",
+      "path": "examples/mcp_delegation_interop/REVIEW.md"
+    },
+    {
+      "anchor": "record",
+      "heading": "Record",
+      "id": "route:examples/mcp_delegation_interop/REVIEW.md#record",
+      "path": "examples/mcp_delegation_interop/REVIEW.md"
+    },
+    {
+      "anchor": "second-reader-review-record",
+      "heading": "Second-reader review record",
+      "id": "route:examples/mcp_delegation_interop/REVIEW.md#second-reader-review-record",
+      "path": "examples/mcp_delegation_interop/REVIEW.md"
+    },
+    {
+      "anchor": "what-the-reviewer-checks",
+      "heading": "What the reviewer checks",
+      "id": "route:examples/mcp_delegation_interop/REVIEW.md#what-the-reviewer-checks",
+      "path": "examples/mcp_delegation_interop/REVIEW.md"
+    },
+    {
+      "anchor": "",
+      "heading": "",
       "id": "route:huggingface/README.md",
       "path": "huggingface/README.md"
     },
