@@ -24,6 +24,31 @@ package; see [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
   delegation lifecycle, subset-evaluation pattern, authority-replay adapter
   template, denial-reason evidence). No frozen contract, fixture, or scoring
   formula changes.
+- **Applicable-only composed gate metrics (#151).** `evaluate_enterprise_authorization`
+  now also reports `applicable_binding_status_accuracy` and
+  `applicable_lifecycle_status_accuracy`, counting only scope-selected cells whose
+  corresponding gate is applicable. Scope selection and gate applicability are
+  distinct filters; an empty applicable cohort reports denominator zero and a null
+  value. The existing all-cell metrics keep their published names, denominators and
+  corrected meanings, and the frozen composition schema and golden artifacts are
+  unchanged; the generated contract example is regenerated additively.
+- **Explicit three-valued ambiguity pair submissions (#76).**
+  `build_ambiguity_run_receipt` and `validate_ambiguity_run_receipt` accept an
+  optional public-input-only `pair_normalizer` (`PairOutputNormalizer`) that preserves
+  explicit `merge`, `separate`, and `insufficient` pair decisions.
+  `validate_ambiguity_pair_submission` enforces exact public pair coverage, known
+  records and canonical orientation. Both normalized submissions are serialized
+  before either truth loader runs, and replay reruns both normalizers. Omitting the
+  option retains the cluster-derived `merge`/`separate` behavior and receipt bytes.
+
+### Fixed
+
+- **Atomic Latin letters in ASCII folding (#78).** `_ascii_fold` now transliterates
+  atomic Latin letters (`ø`, `ł`, `đ`, `æ`, `ß` and their uppercase forms) before
+  Unicode normalization, so `Sørensen`/`Sorensen`, `Łukasz`/`Lukasz`, `Æsir`/`Aesir`
+  and the supported Croatian and German cases fold together instead of dropping
+  letters. This touches comparison only; generation, the public generator schedule,
+  and all frozen source artifacts and checksums are unchanged.
 
 ## [0.18.0] - 2026-10-02
 

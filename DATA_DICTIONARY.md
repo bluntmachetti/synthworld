@@ -617,6 +617,13 @@ binding, lifecycle, and runtime-gate metrics but still emits **no aggregate scor
 Missing predictions score as incorrect rather than erroring, so partial submissions are legal;
 unknown prediction IDs are rejected.
 
+For composed binding and lifecycle metrics, scope selection and gate applicability are
+distinct filters. `binding_status_accuracy` and `lifecycle_status_accuracy` count every
+scope-selected cell, including cells whose canonical status is `not_applicable`.
+`applicable_binding_status_accuracy` and `applicable_lifecycle_status_accuracy` count
+only the independently selected subset whose corresponding canonical gate applies. An
+empty applicable subset has denominator and support zero with a null value.
+
 There is no CLI for this layer. Directory/RBAC, ABAC, ReBAC, submission, and
 composed scoring are Python API only through the curated
 `synthworld.enterprise.consumer` namespace.
@@ -1183,6 +1190,13 @@ Scoring-version bindings: `AGENT_AUTHORITY_SCORING_VERSION` `1.0.0` and
 `AGENT_AUTHORITY_SCORING_VERSION_V2` `2.0.0`; `CONTEXTUAL_RUN_SCORING_VERSION` `1.0.0` under the
 role `contextual_access`; `CONTEXTUAL_PRODUCT_INPUT_SCHEMA_VERSION` `1.0.0`;
 `AMBIGUITY_PAIR_SUBMISSION_SCHEMA_VERSION` `1.0.0`.
+
+Ambiguity receipts always retain both a complete cluster submission and a pair
+submission. Without a pair normalizer, the pair decisions are derived from cluster
+co-membership and can only be `merge` or `separate`. A supplied `pair_normalizer`
+instead preserves explicit `merge`, `separate`, and `insufficient` decisions. Both
+normalizers consume only raw product output and public input; both submissions must be
+serialized before either truth loader runs, and replay reruns both normalizers.
 
 The contextual finalizer enforces product-before-truth ordering: it replays the run plan, public
 input, adapter output, component inventory, provenance, and every staged artifact digest

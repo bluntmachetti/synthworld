@@ -1522,6 +1522,7 @@
             "python:synthworld.assurance.EvidenceClaim",
             "python:synthworld.assurance.EvidenceClaimV2",
             "python:synthworld.assurance.ManagedServiceComponentProvenanceV2",
+            "python:synthworld.assurance.PairOutputNormalizer",
             "python:synthworld.assurance.ReferenceComponentProvenanceV2",
             "python:synthworld.assurance.RunReceiptManifest",
             "python:synthworld.assurance.RunReceiptManifestV2",
@@ -1529,6 +1530,7 @@
             "python:synthworld.assurance.SystemUnderTestProvenance",
             "python:synthworld.assurance.build_ambiguity_run_receipt",
             "python:synthworld.assurance.build_reference_ambiguity_run_receipt",
+            "python:synthworld.assurance.validate_ambiguity_pair_submission",
             "python:synthworld.assurance.validate_ambiguity_run_receipt",
             "python:synthworld.assurance.validate_manifest_dispatched"
           ]
