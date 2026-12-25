@@ -11,6 +11,21 @@ package; see [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
 ### Added
 
+- **MCP delegation negative-case pack (#166).** A repository-only example,
+  `examples/mcp_delegation_interop`, generates a deterministic pack of rejection
+  cases for a workload or client that authenticates correctly while the user's
+  delegation is absent, revoked, expired, or issued for something else. It covers the
+  identity provider issuing ID-JAGs, the authorization server redeeming them and
+  checking SPIFFE client authentication, the MCP server, and a gateway, plus
+  revocation-timing sequences. Expected outcomes record a normative strength per
+  element. Behaviour the specifications leave open is observed, never scored, and
+  error codes are keyed to ID-JAG draft profiles. The cast derives from a generated
+  smoke world's public tree only, no credential material is shipped, and public cases
+  and expected outcomes are separate files. A reference baseline decided from public
+  input scores perfectly, and seven weak baselines each fail the metric for the check
+  they skip. The pack is optional pre-flight material for the OpenID Foundation's
+  second MCP Security Interop, not interop evidence or a SynthWorld benchmark family;
+  no frozen contract, fixture, or scoring formula changes.
 - **MCP delegation-boundary evidence record.** The experiments catalogue now
   records a locally retained external-consumer experiment over SynthWorld 0.18.0:
   valid versus revoked delegation across a real MCP client/gateway/resource path,
