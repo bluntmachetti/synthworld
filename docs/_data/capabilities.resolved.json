@@ -9822,6 +9822,15 @@
             },
             {
               "assignment_required": true,
+              "id": "python:synthworld.assurance.PairOutputNormalizer",
+              "implementation_module": "collections.abc",
+              "kind": "python_export",
+              "name": "PairOutputNormalizer",
+              "source": "src/synthworld/assurance/__init__.py",
+              "visibility": "subpackage"
+            },
+            {
+              "assignment_required": true,
               "id": "python:synthworld.assurance.ReferenceComponentProvenanceV2",
               "implementation_module": "synthworld.assurance.models_v2",
               "kind": "python_export",
@@ -9880,6 +9889,15 @@
               "implementation_module": "synthworld.assurance.ambiguity",
               "kind": "python_export",
               "name": "build_reference_ambiguity_run_receipt",
+              "source": "src/synthworld/assurance/__init__.py",
+              "visibility": "subpackage"
+            },
+            {
+              "assignment_required": true,
+              "id": "python:synthworld.assurance.validate_ambiguity_pair_submission",
+              "implementation_module": "synthworld.assurance.ambiguity",
+              "kind": "python_export",
+              "name": "validate_ambiguity_pair_submission",
               "source": "src/synthworld/assurance/__init__.py",
               "visibility": "subpackage"
             },
@@ -10381,8 +10399,8 @@
     }
   ],
   "input_digests": {
-    "curated_sha256": "7468083d18cc38d5f5c5337d2486dfe1b31504320f3a407f62acc26bcda4219b",
-    "generated_sha256": "2a525a72aac5535c1d69acf21f8132e567947228183275e5f436572944626fbf"
+    "curated_sha256": "328c92ee970b92b2f3717aab94c3c0ddee9b63b0576deb08c8a820a183b051fd",
+    "generated_sha256": "61cde6216431081819c14f8e6a78f61b8873ff36d27c84634e9ddcf43040c55e"
   },
   "schema_version": "1.0.0"
 }
