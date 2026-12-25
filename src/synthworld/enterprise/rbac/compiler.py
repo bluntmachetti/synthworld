@@ -137,6 +137,9 @@ def compile_enterprise_directory_rbac_truth(
 ) -> CompiledEnterpriseDirectoryRbacTruthV1:
     """Compile explainable B/I/E/F truth without adding an atom or cell."""
 
+    _require_intent_version(
+        directory_rbac_intent, EnterpriseDirectoryRbacIntentOverlayV1
+    )
     return cast(
         CompiledEnterpriseDirectoryRbacTruthV1,
         _compile_enterprise_directory_rbac_truth(
@@ -164,6 +167,9 @@ def compile_enterprise_directory_rbac_truth_v2(
 ) -> CompiledEnterpriseDirectoryRbacTruthV2:
     """Compile V2 truth with independently declared intended direct authority."""
 
+    _require_intent_version(
+        directory_rbac_intent, EnterpriseDirectoryRbacIntentOverlayV2
+    )
     return cast(
         CompiledEnterpriseDirectoryRbacTruthV2,
         _compile_enterprise_directory_rbac_truth(
@@ -177,6 +183,26 @@ def compile_enterprise_directory_rbac_truth_v2(
             truth_model=CompiledEnterpriseDirectoryRbacTruthV2,
         ),
     )
+
+
+def _require_intent_version(
+    intent: _DirectoryRbacIntent,
+    expected: type[EnterpriseDirectoryRbacIntentOverlayV1]
+    | type[EnterpriseDirectoryRbacIntentOverlayV2],
+) -> None:
+    """Keep each entry point to its own intent version.
+
+    The shared implementation understands both versions, so without this check a
+    V2 intent passed to the V1 compiler would emit V2 semantics under the V1 truth
+    contract.
+    """
+
+    if type(intent) is not expected:
+        raise EnterpriseCompileError(
+            "directory_rbac_intent_schema_version_mismatch",
+            "this compiler accepts only directory/RBAC intent schema "
+            f"{expected.model_fields['schema_version'].default}",
+        )
 
 
 def _compile_enterprise_directory_rbac_truth(

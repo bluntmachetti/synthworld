@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -11,6 +13,7 @@ from pydantic import BaseModel, ValidationError
 
 from synthworld.enterprise.authorization.compiler import (
     compile_enterprise_access_state,
+    compose_enterprise_authorization,
     compose_enterprise_authorization_v2,
 )
 from synthworld.enterprise.authorization.models import (
@@ -21,6 +24,9 @@ from synthworld.enterprise.authorization.models import (
     DirectoryRbacComponentReferenceV2,
     EnterpriseAuthorizationCompositionV1,
     EnterpriseAuthorizationCompositionV2,
+)
+from synthworld.enterprise.authorization.reference import (
+    reference_enterprise_authorization_inputs,
 )
 from synthworld.enterprise.authorization_common import (
     AuthorizationEvaluationProfileKind,
@@ -315,6 +321,92 @@ def test_aggregate_access_state_rejects_cross_version_rbac_pairs(
             directory_rbac_truth=truth,
             evaluation_profile=profile,
         )
+
+
+# Digests of the V1 reference outputs on main a579ee9, before RBAC V2 existed.
+_V1_REFERENCE_RBAC_TRUTH_SHA256 = (
+    "e1c055ed5b322136fae17f91633416746a5af164a54388017f8cfc37a94bfdbb"
+)
+_V1_REFERENCE_ACCESS_STATE_SHA256 = (
+    "0b8d8c4532f2518832528a93e70249b77087ec2972b0927635a542dc54ad56ed"
+)
+
+
+def _compile_v1(
+    reference: ReferenceEnterpriseRbacInputsV1, intent: object
+) -> CompiledEnterpriseDirectoryRbacTruthV1:
+    # ``intent`` is deliberately untyped: callers below pass the wrong version.
+    return compile_enterprise_directory_rbac_truth(
+        universe=reference.universe_result.public_universe,
+        canonical_binding_truth=(
+            reference.universe_result.evaluator_canonical_binding_truth
+        ),
+        corpus=reference.corpus_result.public_corpus,
+        directory_rbac_kernel=reference.kernel,
+        session_state=reference.session_state,
+        directory_rbac_intent=cast(Any, intent),
+    )
+
+
+def test_compilers_reject_intent_of_the_other_version() -> None:
+    reference = reference_enterprise_rbac_inputs()
+    empty_v2 = _v2_intent(reference)
+    _, direct = _excessive_direct_target(reference, _compile_v2(reference, empty_v2))
+    approved_v2 = _v2_intent(reference, (direct,))
+
+    # Without the entry-point check, this call emitted V2 reconciliation
+    # (aligned_allow) under the 1.0.0 truth contract.
+    for intent in (empty_v2, approved_v2):
+        with pytest.raises(
+            EnterpriseCompileError,
+            match="directory_rbac_intent_schema_version_mismatch",
+        ):
+            _compile_v1(reference, intent)
+    with pytest.raises(
+        EnterpriseCompileError,
+        match="directory_rbac_intent_schema_version_mismatch",
+    ):
+        _compile_v2(reference, cast(Any, reference.intent))
+
+
+def test_composition_constructors_reject_truth_of_the_other_version() -> None:
+    reference = reference_enterprise_rbac_inputs()
+    v1_truth = _compile_v1(reference, reference.intent)
+    v2_truth = _compile_v2(reference, _v2_intent(reference))
+
+    with pytest.raises(
+        EnterpriseCompileError,
+        match="composition_directory_rbac_schema_version_mismatch",
+    ):
+        compose_enterprise_authorization(directory_rbac_truth=cast(Any, v2_truth))
+    with pytest.raises(
+        EnterpriseCompileError,
+        match="composition_directory_rbac_schema_version_mismatch",
+    ):
+        compose_enterprise_authorization_v2(directory_rbac_truth=cast(Any, v1_truth))
+    assert isinstance(
+        compose_enterprise_authorization(directory_rbac_truth=v1_truth),
+        EnterpriseAuthorizationCompositionV1,
+    )
+    assert isinstance(
+        compose_enterprise_authorization_v2(directory_rbac_truth=v2_truth),
+        EnterpriseAuthorizationCompositionV2,
+    )
+
+
+def test_valid_v1_inputs_compile_byte_identically_to_pre_v2_main() -> None:
+    reference = reference_enterprise_rbac_inputs()
+    v1_truth = _compile_v1(reference, reference.intent)
+    access_state = reference_enterprise_authorization_inputs().access_state
+
+    assert (
+        hashlib.sha256(canonical_json_bytes(v1_truth)).hexdigest()
+        == _V1_REFERENCE_RBAC_TRUTH_SHA256
+    )
+    assert (
+        hashlib.sha256(canonical_json_bytes(access_state)).hexdigest()
+        == _V1_REFERENCE_ACCESS_STATE_SHA256
+    )
 
 
 def test_v2_model_is_independent_strict_canonical_and_validates_windows() -> None:

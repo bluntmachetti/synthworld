@@ -80,6 +80,9 @@ def compose_enterprise_authorization(
 ) -> EnterpriseAuthorizationCompositionV1:
     """Create fixed typed digest references; never retain inline payloads."""
 
+    _require_rbac_truth_version(
+        directory_rbac_truth, CompiledEnterpriseDirectoryRbacTruthV1
+    )
     abac_reference, rebac_reference = _component_references(
         directory_rbac_truth, abac_truth, rebac_truth
     )
@@ -106,6 +109,9 @@ def compose_enterprise_authorization_v2(
 ) -> EnterpriseAuthorizationCompositionV2:
     """Create a V2 composition without widening the frozen V1 contract."""
 
+    _require_rbac_truth_version(
+        directory_rbac_truth, CompiledEnterpriseDirectoryRbacTruthV2
+    )
     abac_reference, rebac_reference = _component_references(
         directory_rbac_truth, abac_truth, rebac_truth
     )
@@ -122,6 +128,22 @@ def compose_enterprise_authorization_v2(
         abac=abac_reference,
         rebac=rebac_reference,
     )
+
+
+def _require_rbac_truth_version(
+    truth: CompiledEnterpriseDirectoryRbacTruthV1
+    | CompiledEnterpriseDirectoryRbacTruthV2,
+    expected: type[CompiledEnterpriseDirectoryRbacTruthV1]
+    | type[CompiledEnterpriseDirectoryRbacTruthV2],
+) -> None:
+    """Reject directory/RBAC truth of the other version at construction time."""
+
+    if type(truth) is not expected:
+        raise EnterpriseCompileError(
+            "composition_directory_rbac_schema_version_mismatch",
+            "this composition accepts only directory/RBAC truth schema "
+            f"{expected.model_fields['schema_version'].default}",
+        )
 
 
 def _component_references(
