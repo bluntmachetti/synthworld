@@ -16,6 +16,10 @@ leaderboard, production authorisation claim, IAM service, or agent runtime.
 | `standard` | `enterprise-agentic-generated-2.0.0` | 2 organisations, 250 humans, 36 agents, 72 runtimes, 36 resources | 23 | Ordinary comparative evaluation and multi-tenant controls |
 | `longitudinal` | `enterprise-agentic-generated-2.0.0` | The standard topology over 180 virtual days | 31 | Rotation, joiner/mover/leaver, suspension, policy change, offboarding, revocation propagation, evidence loss, and audit-time evaluation |
 
+The `longitudinal` row uses the default `longitudinal-2.0.0` event schedule. Its
+policy-drift case has a known limitation that the opt-in `longitudinal-2.1.0`
+schedule removes; see [Longitudinal schedule versions](#longitudinal-schedule-versions).
+
 `stress` is explicitly deferred to the generic scale work in
 [issue #3](https://github.com/bluntmachetti/synthworld/issues/3). Large generated
 worlds remain out-of-band workloads and never become mandatory package fixtures.
@@ -105,6 +109,91 @@ policy activation, principal join/move/leave, and revocation propagation compile
 base credential-validity, delegation, policy, action, evidence, and audit records so
 the hardened base replay and evaluator still derive action-time and audit-time truth.
 The evaluator-only lifecycle case map supplies the more specific V2 cohort labels.
+
+## Longitudinal schedule versions
+
+The longitudinal tier accepts two event-schedule versions. Apart from identifiers,
+which derive from the configuration digest, both generate the same topology,
+lifecycle events, and 31 action cases. They differ only in the delegation that the
+policy-drift action cites.
+
+| `event_schedule_version` | Selection | Drift case failure reasons |
+| --- | --- | --- |
+| `longitudinal-2.0.0` | Default | `delegation_revoked` |
+| `longitudinal-2.1.0` | Opt-in | `policy_version_mismatch` |
+
+**Known limitation of `longitudinal-2.0.0`
+([#165](https://github.com/bluntmachetti/synthworld/issues/165)).** At
+`policy_change_day` the schedule revokes the policy agent's original delegation and
+grants a replacement under `enterprise-agentic-policy-v2`. The drift action presents
+`enterprise-agentic-policy-v1` but cites the revoked original, so revocation decides
+the case before any policy version is compared. Its base case kind is
+`policy_version_mismatch`, yet its expected failure reasons are `delegation_revoked`,
+and a system that ignores policy versions entirely still scores it correctly. It is
+the only `policy_version_mismatch` case in the default longitudinal tier, so that
+slice measures revocation detection. The standard tier's drift case is not affected.
+
+**`longitudinal-2.1.0`** has the drift action cite the active replacement delegation
+while still presenting the old policy version. Its expected failure reasons are
+exactly `policy_version_mismatch`, its delegation chain is the replacement grant, and
+its expected policy version is `enterprise-agentic-policy-v2`. A check that looks only
+at delegation revocation lets the action through, so a policy-blind system now fails
+the case. Every other case keeps its kind, decisions, and failure reasons.
+
+Opt in from Python:
+
+```python
+from synthworld.agentic.enterprise import (
+    EnterpriseAgenticScaleTierV2,
+    default_enterprise_agentic_generation_config_v2,
+    generate_enterprise_agentic_scale_world,
+)
+
+config = default_enterprise_agentic_generation_config_v2(
+    EnterpriseAgenticScaleTierV2.LONGITUDINAL,
+    event_schedule_version="longitudinal-2.1.0",
+)
+generated = generate_enterprise_agentic_scale_world(config)
+```
+
+From the CLI, set `event_schedule_version` in the `--config` file. Omitted fields take
+their configuration defaults. The longitudinal tier also needs its schedule block and
+nonzero lifecycle counts, so this `longitudinal-2.1.0.json` repeats the values that
+`default_enterprise_agentic_generation_config_v2` uses:
+
+```json
+{
+  "event_schedule_version": "longitudinal-2.1.0",
+  "longitudinal": {},
+  "prevalence": {
+    "agent_offboarding_active_credential": 2,
+    "revocation_propagation_failure": 2,
+    "rotated_credential_reuse": 2,
+    "suspended_credential": 2
+  }
+}
+```
+
+```bash
+synthworld generate-enterprise-agentic \
+  --profile generated \
+  --tier longitudinal \
+  --seed 20260821 \
+  --config longitudinal-2.1.0.json \
+  --output generated-longitudinal-2.1.0
+```
+
+With `--seed 20260821`, the CLI output is byte-identical to exporting the Python
+example's world. The schedule version is part of the resolved configuration, so a
+2.1.0 world has its own configuration digest, world ID, and artifact digests. The
+loaders, trace validation, and scoring commands accept it like any other V2 world.
+Scores from the two schedules are not interchangeable, so report the schedule version
+with every longitudinal result.
+
+`longitudinal-2.0.0` remains the default so that released longitudinal results stay
+comparable. Its configuration, outputs, and digests are byte-identical to the 0.17.0
+and 0.18.0 releases. Promoting `longitudinal-2.1.0` to the default is deferred to an
+explicit benchmark-version transition.
 
 ## Determinism, integrity, and metrics
 

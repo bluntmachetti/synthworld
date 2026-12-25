@@ -63,8 +63,12 @@ longitudinal use the independently versioned
 `EnterpriseAgenticGenerationConfigV2` family. The command writes separate
 `public/` and `evaluator/` trees and refuses to replace an existing output root.
 Pass a complete JSON configuration with `--config`; explicit `--tier` and `--seed`
-values override those two resolved fields. `--public-only` writes no evaluator
-directory. See [Generate enterprise-agentic scale tiers](../guides/enterprise-agentic-scale.md).
+values override those two resolved fields. With `--tier longitudinal`, setting
+`event_schedule_version` to `longitudinal-2.1.0` in that file selects the opt-in
+schedule whose policy-drift case fails only the policy-version check; the default
+remains `longitudinal-2.0.0`. `--public-only` writes no evaluator directory. See
+[Generate enterprise-agentic scale tiers](../guides/enterprise-agentic-scale.md) and
+its [longitudinal schedule versions](../guides/enterprise-agentic-scale.md#longitudinal-schedule-versions).
 
 ## Render a generated enterprise-agentic world
 

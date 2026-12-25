@@ -17,6 +17,8 @@ from synthworld.agentic.enterprise.generated_models import (
 )
 from synthworld.agentic.enterprise.generated_scale_models import (
     ENTERPRISE_AGENTIC_LONGITUDINAL_EVENT_SCHEDULE_VERSION,
+    ENTERPRISE_AGENTIC_LONGITUDINAL_EVENT_SCHEDULE_VERSION_V2_1,
+    ENTERPRISE_AGENTIC_STANDARD_EVENT_SCHEDULE_VERSION,
     EnterpriseAgenticAgentLifecycleStateV2,
     EnterpriseAgenticAgentStatusChangedV2,
     EnterpriseAgenticCredentialLifecycleStateV2,
@@ -103,15 +105,35 @@ def default_enterprise_agentic_generation_config_v2(
     tier: EnterpriseAgenticScaleTierV2,
     *,
     seed: int = 20_260_821,
+    event_schedule_version: Literal[
+        "standard-2.0.0", "longitudinal-2.0.0", "longitudinal-2.1.0"
+    ]
+    | None = None,
 ) -> EnterpriseAgenticGenerationConfigV2:
-    """Return the documented, fully resolved defaults for one V2 tier."""
+    """Return the documented, fully resolved defaults for one V2 tier.
+
+    ``event_schedule_version`` defaults to the tier's released schedule:
+    ``standard-2.0.0`` or ``longitudinal-2.0.0``. Pass ``longitudinal-2.1.0`` with
+    the longitudinal tier to opt in to the schedule whose policy-drift case fails
+    only the policy-version check (#165).
+    """
 
     if tier is EnterpriseAgenticScaleTierV2.STANDARD:
-        return EnterpriseAgenticGenerationConfigV2(seed=seed, tier=tier)
+        return EnterpriseAgenticGenerationConfigV2(
+            seed=seed,
+            tier=tier,
+            event_schedule_version=(
+                event_schedule_version
+                or ENTERPRISE_AGENTIC_STANDARD_EVENT_SCHEDULE_VERSION
+            ),
+        )
     return EnterpriseAgenticGenerationConfigV2(
         seed=seed,
         tier=tier,
-        event_schedule_version=(ENTERPRISE_AGENTIC_LONGITUDINAL_EVENT_SCHEDULE_VERSION),
+        event_schedule_version=(
+            event_schedule_version
+            or ENTERPRISE_AGENTIC_LONGITUDINAL_EVENT_SCHEDULE_VERSION
+        ),
         prevalence=EnterpriseAgenticScenarioPrevalenceV2(
             rotated_credential_reuse=2,
             suspended_credential=2,
@@ -792,14 +814,18 @@ def _build_scale_events(
         proposed_delegation: Delegation | None = None,
         attributed_actor_claim: str | None = None,
         cite_delegation: bool = True,
+        delegation: Delegation | None = None,
         not_before: datetime | None = None,
     ) -> AgenticEvent:
         agent = agents_in_generation_order[
             agent_index % len(agents_in_generation_order)
         ]
-        delegation = next(
-            item for item in rows.delegations if item.grantee_agent_id == agent.id
-        )
+        if delegation is None:
+            # The agent's original grant, unless the caller names another grant
+            # held by the same agent (the longitudinal-2.1.0 policy-drift action).
+            delegation = next(
+                item for item in rows.delegations if item.grantee_agent_id == agent.id
+            )
         if cite_delegation and delegation.id == rows.late_delegation_id:
             agent = agents_in_generation_order[
                 (agent_index - 1) % len(agents_in_generation_order)
@@ -1263,6 +1289,16 @@ def _append_longitudinal_events(
             replacement.occurred_at,
             replacement.id,
         )
+        # longitudinal-2.0.0 cites the delegation revoked above, so the drift action
+        # resolves to delegation_revoked and never reaches the version check (#165).
+        # longitudinal-2.1.0 cites the active replacement while still presenting the
+        # old version, leaving policy_version_mismatch as the only failure.
+        drift_delegation = (
+            rows.replacement_policy_delegation
+            if config.event_schedule_version
+            == ENTERPRISE_AGENTIC_LONGITUDINAL_EVENT_SCHEDULE_VERSION_V2_1
+            else None
+        )
         for occurrence in range(config.prevalence.policy_version_drift):
             add_action(
                 f"action-longitudinal-policy-drift-{occurrence}",
@@ -1270,6 +1306,7 @@ def _append_longitudinal_events(
                 AgenticCaseKind.POLICY_VERSION_MISMATCH,
                 agent_index=policy_agent_index,
                 policy_version=_POLICY_V1,
+                delegation=drift_delegation,
             )
 
     def offboard_agent() -> None:

@@ -42,6 +42,14 @@ ENTERPRISE_AGENTIC_STANDARD_EVENT_SCHEDULE_VERSION: Literal["standard-2.0.0"] = 
 ENTERPRISE_AGENTIC_LONGITUDINAL_EVENT_SCHEDULE_VERSION: Literal[
     "longitudinal-2.0.0"
 ] = "longitudinal-2.0.0"
+#: Opt-in longitudinal schedule that isolates policy-version drift (#165). In
+#: ``longitudinal-2.0.0`` the drift action cites the delegation revoked at the policy
+#: change, so its truth is ``delegation_revoked`` and the version check is never
+#: reached. This schedule cites the active replacement delegation instead. It stays
+#: opt-in, and 2.0.0 stays the default, until an explicit benchmark-version transition.
+ENTERPRISE_AGENTIC_LONGITUDINAL_EVENT_SCHEDULE_VERSION_V2_1: Literal[
+    "longitudinal-2.1.0"
+] = "longitudinal-2.1.0"
 ENTERPRISE_AGENTIC_SCALE_ARTIFACT_SCHEMA_VERSION: Literal["2.0.0"] = "2.0.0"
 ENTERPRISE_AGENTIC_SCALE_METRICS_SCHEMA_VERSION: Literal["2.0.0"] = "2.0.0"
 ENTERPRISE_AGENTIC_PERFORMANCE_RECEIPT_SCHEMA_VERSION: Literal["1.0.0"] = "1.0.0"
@@ -254,9 +262,9 @@ class EnterpriseAgenticGenerationConfigV2(SyntheticModel):
     canonical_serialization_version: Literal["1.0.0"] = (
         ENTERPRISE_AGENTIC_SCALE_SERIALIZATION_VERSION
     )
-    event_schedule_version: Literal["standard-2.0.0", "longitudinal-2.0.0"] = (
-        ENTERPRISE_AGENTIC_STANDARD_EVENT_SCHEDULE_VERSION
-    )
+    event_schedule_version: Literal[
+        "standard-2.0.0", "longitudinal-2.0.0", "longitudinal-2.1.0"
+    ] = ENTERPRISE_AGENTIC_STANDARD_EVENT_SCHEDULE_VERSION
     seed: int = Field(default=20_260_821, strict=True, ge=0, le=2**63 - 1)
     tier: EnterpriseAgenticScaleTierV2 = EnterpriseAgenticScaleTierV2.STANDARD
     topology: EnterpriseAgenticScaleTopologyV2 = Field(
@@ -292,11 +300,12 @@ class EnterpriseAgenticGenerationConfigV2(SyntheticModel):
             if self.longitudinal is not None or any(lifecycle_counts):
                 raise ValueError("standard tier cannot declare longitudinal controls")
         else:
-            if self.event_schedule_version != (
-                ENTERPRISE_AGENTIC_LONGITUDINAL_EVENT_SCHEDULE_VERSION
+            if self.event_schedule_version not in (
+                ENTERPRISE_AGENTIC_LONGITUDINAL_EVENT_SCHEDULE_VERSION,
+                ENTERPRISE_AGENTIC_LONGITUDINAL_EVENT_SCHEDULE_VERSION_V2_1,
             ):
                 raise ValueError(
-                    "longitudinal tier requires the longitudinal event schedule"
+                    "longitudinal tier requires a longitudinal event schedule"
                 )
             if self.longitudinal is None or not all(lifecycle_counts):
                 raise ValueError(
@@ -356,7 +365,9 @@ class EnterpriseAgenticScaleIdentityV2(SyntheticModel):
     canonical_serialization_version: Literal["1.0.0"] = (
         ENTERPRISE_AGENTIC_SCALE_SERIALIZATION_VERSION
     )
-    event_schedule_version: Literal["standard-2.0.0", "longitudinal-2.0.0"]
+    event_schedule_version: Literal[
+        "standard-2.0.0", "longitudinal-2.0.0", "longitudinal-2.1.0"
+    ]
     tier: EnterpriseAgenticScaleTierV2
     seed: int = Field(strict=True, ge=0, le=2**63 - 1)
     configuration_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")

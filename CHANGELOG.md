@@ -65,6 +65,21 @@ package; see [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
 ### Fixed
 
+- **Opt-in longitudinal schedule that isolates policy-version drift (#165).** In the
+  released `longitudinal-2.0.0` event schedule, the `policy_version_drift` action
+  cites the delegation revoked at `policy_change_day`, so its expected failure
+  reasons are `delegation_revoked` and a system that ignores policy versions still
+  scores the tier's only `policy_version_mismatch` case correctly. The new opt-in
+  `longitudinal-2.1.0` schedule cites the active replacement delegation while
+  presenting the old policy version, so `policy_version_mismatch` is the only
+  failure; every other case is unchanged. Select it by passing
+  `event_schedule_version="longitudinal-2.1.0"` to
+  `default_enterprise_agentic_generation_config_v2` or by setting that field in a
+  `--config` file; the configuration and identity models, loaders, trace validation
+  and scoring accept it. The default stays `longitudinal-2.0.0` so that released
+  longitudinal results remain comparable: its outputs and digests, and all frozen
+  artifacts, are byte-identical. Promoting 2.1.0 to the default is deferred to an
+  explicit benchmark-version transition.
 - **Atomic Latin letters in ASCII folding (#78).** `_ascii_fold` now transliterates
   atomic Latin letters (`ø`, `ł`, `đ`, `æ`, `ß` and their uppercase forms) before
   Unicode normalization, so `Sørensen`/`Sorensen`, `Łukasz`/`Lukasz`, `Æsir`/`Aesir`
