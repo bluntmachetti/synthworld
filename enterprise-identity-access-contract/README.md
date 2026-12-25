@@ -149,6 +149,27 @@ is indexed by the already frozen atom IDs, so adding an unrelated rule does not
 cause an implicit cell-product scan. Derivation, SoD, serialized-record, and
 canonical-byte limits remain independently enforced.
 
+Directory/RBAC intent V2 is an opt-in compatibility boundary for approved direct
+authority. `EnterpriseDirectoryRbacIntentOverlayV2` adds immutable
+`intended_direct_entitlements` rows over existing subjects and permissions, with
+the same half-open integer-tick validity convention. These are operator-authored
+policy declarations: they contribute an intended `direct_entitlement` derivation
+but never create effective authority. The kernel's `direct_entitlements` remain
+observed state and contribute effective authority but never, by themselves,
+prove intent. Matching active rows therefore reconcile as approved access;
+removing or changing the intended row leaves effective authority unchanged and
+reconciles it as excessive.
+
+To migrate, parse or construct `EnterpriseDirectoryRbacIntentOverlayV2`, compile
+with `compile_enterprise_directory_rbac_truth_v2`, and use the V2 export/load
+functions. The public export contains canonical
+`directory-rbac-intent-v2.json` and `directory-rbac-kernel.json`; evaluator truth
+is physically separate as `directory-rbac-truth-v2.json`. The schemas are
+`schemas/enterprise-directory-rbac-intent-v2.schema.json` and
+`schemas/compiled-enterprise-directory-rbac-truth-v2.schema.json`, both version
+`2.0.0`. The original V1 models, schemas, compiler entry point, artifacts, and
+checksums remain unchanged for consumers that do not migrate.
+
 ## Bounded authorization families
 
 PR4 adds ABAC and ReBAC as independently versioned state/intent overlays over
@@ -201,6 +222,14 @@ selected guard algebra, and then applies account binding and lifecycle as
 unconditional final-deny gates. Intended, effective, and final decisions and
 pre-combination conflicts remain separate evaluator records.
 
+Directory/RBAC truth `2.0.0` uses the independent
+`EnterpriseAuthorizationCompositionV2` contract and
+`compose_enterprise_authorization_v2` entry point. Its directory/RBAC component
+reference is fixed to `2.0.0`, while optional ABAC and ReBAC references remain
+`1.0.0`. The aggregate kernel and access-state compilers accept a matched V1 or
+V2 composition/truth pair and reject cross-version pairs. This adds a usable V2
+composition path without modifying the frozen V1 composition schema.
+
 Authorization export is physically split. The public tree contains ABAC/ReBAC
 state and intent, composition, evaluation scope, and the cell/profile kernel. The
 evaluator tree
@@ -239,6 +268,17 @@ no cell whose runtime gate alone changes an allow to deny, so its runtime-gate
 denominator is zero. Discriminating counterfactual cases belong to the separately
 versioned adversarial profile rather than a rewrite of this frozen composition
 contract.
+
+Binding and lifecycle scoring applies two distinct filters: dimension scope
+selection and gate applicability. `binding_status_accuracy` and
+`lifecycle_status_accuracy` count every scope-selected cell, including cells whose
+canonical status is `not_applicable`. The separately named
+`applicable_binding_status_accuracy` and `applicable_lifecycle_status_accuracy`
+count only the scope-selected cells whose corresponding gate is applicable, so
+trivially correct `not_applicable` cells cannot inflate the identity-gate rate. An
+empty applicable cohort reports denominator and support zero with a null value,
+never perfect accuracy. The existing all-cell metrics keep their published names,
+denominators and meanings; the applicable metrics are additive.
 
 The composed report intentionally does not score evaluator-only intended
 decisions, canonical binding paths, ABAC predicate truth identifiers, or SSD/DSD

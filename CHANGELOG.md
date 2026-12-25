@@ -39,6 +39,53 @@ package; see [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
   delegation lifecycle, subset-evaluation pattern, authority-replay adapter
   template, denial-reason evidence). No frozen contract, fixture, or scoring
   formula changes.
+- **Applicable-only composed gate metrics (#151).** `evaluate_enterprise_authorization`
+  now also reports `applicable_binding_status_accuracy` and
+  `applicable_lifecycle_status_accuracy`, counting only scope-selected cells whose
+  corresponding gate is applicable. Scope selection and gate applicability are
+  distinct filters; an empty applicable cohort reports denominator zero and a null
+  value. The existing all-cell metrics keep their published names, denominators and
+  corrected meanings, and the frozen composition schema and golden artifacts are
+  unchanged; the generated contract example is regenerated additively.
+- **Explicit three-valued ambiguity pair submissions (#76).**
+  `build_ambiguity_run_receipt` and `validate_ambiguity_run_receipt` accept an
+  optional public-input-only `pair_normalizer` (`PairOutputNormalizer`) that preserves
+  explicit `merge`, `separate`, and `insufficient` pair decisions.
+  `validate_ambiguity_pair_submission` enforces exact public pair coverage, known
+  records and canonical orientation. Both normalized submissions are serialized
+  before either truth loader runs, and replay reruns both normalizers. Omitting the
+  option retains the cluster-derived `merge`/`separate` behavior and receipt bytes.
+- **Directory/RBAC intent V2 with intended direct entitlements (#150).** A new,
+  independently versioned `2.0.0` contract lets operators declare approved direct
+  authority. `EnterpriseDirectoryRbacIntentOverlayV2` adds immutable
+  `IntendedDirectEntitlementV2` rows (subject, permission, half-open tick validity,
+  revision) over existing subjects and permissions.
+  `compile_enterprise_directory_rbac_truth_v2` emits an intended
+  `direct_entitlement` derivation for each active row, so a matching observed
+  kernel direct entitlement reconciles as `aligned_allow` instead of `excessive`;
+  intended rows never create effective authority, and removing or changing a row
+  leaves effective authority unchanged. Unknown, cross-tenant, duplicate,
+  invalid-window and digest-mismatched rows are rejected.
+  `export_enterprise_directory_rbac_v2` writes the public intent and kernel
+  separately from the evaluator-only `CompiledEnterpriseDirectoryRbacTruthV2`.
+  `EnterpriseAuthorizationCompositionV2` and `compose_enterprise_authorization_v2`
+  carry V2 truth into the existing aggregate kernel and access-state compilers,
+  which reject cross-version composition/truth pairs. Each compiler rejects intent
+  of the other version and each composition constructor rejects directory/RBAC
+  truth of the other version, so V2 semantics can never be emitted under the V1
+  contract; valid V1 inputs compile byte-identically. New JSON Schemas:
+  `enterprise-directory-rbac-intent-v2`, `compiled-enterprise-directory-rbac-truth-v2`
+  and `enterprise-authorization-composition-v2`. The V1 models, schemas, compiler,
+  serialization, frozen benchmarks and checksums are unchanged.
+
+### Fixed
+
+- **Atomic Latin letters in ASCII folding (#78).** `_ascii_fold` now transliterates
+  atomic Latin letters (`ø`, `ł`, `đ`, `æ`, `ß` and their uppercase forms) before
+  Unicode normalization, so `Sørensen`/`Sorensen`, `Łukasz`/`Lukasz`, `Æsir`/`Aesir`
+  and the supported Croatian and German cases fold together instead of dropping
+  letters. This touches comparison only; generation, the public generator schedule,
+  and all frozen source artifacts and checksums are unchanged.
 
 ## [0.18.0] - 2026-10-02
 
