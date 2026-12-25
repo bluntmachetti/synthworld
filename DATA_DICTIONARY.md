@@ -914,6 +914,26 @@ four human population kinds, agents, runtimes, and resources. Separate authority
 credential, prevalence, lifecycle-schedule, and limit records bind every resolved
 generation input.
 
+`event_schedule_version` names the V2 event schedule and is bound into the
+configuration digest and `EnterpriseAgenticScaleIdentityV2`. Standard accepts only
+`standard-2.0.0`. Longitudinal defaults to `longitudinal-2.0.0` and also accepts the
+opt-in `longitudinal-2.1.0`:
+
+| Schedule | Tier | `policy_version_drift` action | Expected failure reasons |
+|---|---|---|---|
+| `standard-2.0.0` | standard | Presents `enterprise-agentic-policy-v2` against the agent's active v1 delegation | `policy_version_mismatch` |
+| `longitudinal-2.0.0` (default) | longitudinal | Presents v1 while citing the v1 delegation revoked at `policy_change_day` | `delegation_revoked` |
+| `longitudinal-2.1.0` (opt-in) | longitudinal | Presents v1 while citing the active v2 replacement delegation | `policy_version_mismatch` |
+
+`longitudinal-2.0.0` therefore does not test policy-version checking: revocation
+decides its drift case, and a policy-blind system scores it correctly
+([#165](https://github.com/bluntmachetti/synthworld/issues/165)).
+`longitudinal-2.1.0` changes only that action's cited delegation, binding, and
+evidence references; every other case keeps its kind, decisions, and failure reasons.
+The 2.0.0 schedules stay the defaults and their outputs stay byte-identical. Promoting
+`longitudinal-2.1.0` to the default is deferred to an explicit benchmark-version
+transition.
+
 | Record | Key fields | Meaning |
 |---|---|---|
 | `EnterpriseAgenticScaleIdentityV2` | profile/generator/serialisation/schedule versions, `tier`, `seed`, config digest, `world_id` | Deterministic V2 benchmark identity. |
